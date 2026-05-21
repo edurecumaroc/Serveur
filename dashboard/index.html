@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GestPro — Administration des licences</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;background:#F0EEE8;color:#1a1a18;-webkit-font-smoothing:antialiased}
+:root{--accent:#0F6E56;--al:#E1F5EE;--danger:#C0392B;--warn:#B7770D;--info:#185FA5;--border:rgba(0,0,0,.1);--surface:#fff;--surface2:#F7F6F1;--t2:#5a5a54;--t3:#9a9a90;--r:8px;--rl:12px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14);border-radius:3px}
+/* Shell */
+#shell{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--accent)}
+.logo i{font-size:20px}
+.tabs{display:flex;gap:2px;margin-left:20px}
+.tab{padding:8px 16px;border:none;background:none;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:color .12s}
+.tab:hover{color:#1a1a18}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tright{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2)}
+/* Content */
+.content{padding:24px;max-width:1300px;margin:0 auto;width:100%}
+/* Login */
+#login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0a3d2e,#0F6E56)}
+.login-card{background:#fff;border-radius:16px;padding:36px 40px;width:380px;box-shadow:0 32px 80px rgba(0,0,0,.3)}
+.login-title{font-size:20px;font-weight:700;margin-bottom:4px;color:#1a1a18}
+.login-sub{font-size:13px;color:var(--t2);margin-bottom:24px}
+/* Stats grid */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.slb{font-size:11px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.slb i{font-size:13px}
+.sv{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.sv.g{color:var(--accent)}.sv.r{color:var(--danger)}.sv.a{color:var(--warn)}
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.ct{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.ct i{color:var(--accent);font-size:17px}
+/* Table */
+.tw{overflow:auto}
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;padding:9px 14px;color:var(--t3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--surface2);border-bottom:1px solid var(--border)}
+.dt td{padding:9px 14px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:middle}
+.dt tr:last-child td{border-bottom:none}
+.dt tbody tr:hover td{background:#fafaf7}
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.bg{background:#EAF3DE;color:#3B6D11}.br{background:#FCEBEB;color:#8b2020}.ba{background:#FAEEDA;color:#7a5000}.bb{background:#E6F1FB;color:#0d4a87}.bgr{background:#F1EFE8;color:#5F5E5A}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;cursor:pointer;color:#1a1a18;transition:background .1s;white-space:nowrap}
+.btn:hover{background:var(--surface2)}.btn i{font-size:14px}
+.bp{background:var(--accent);color:#fff;border-color:var(--accent)}.bp:hover{background:#0a5240}
+.bd{background:var(--danger);color:#fff;border-color:var(--danger)}.bd:hover{background:#9b2c2c}
+.bsm{padding:4px 9px;font-size:12px}.bicon{padding:5px 8px}
+/* Form */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.fgrp.full{grid-column:1/-1}
+.flbl{font-size:12px;font-weight:500;color:var(--t2)}
+.fc{padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);color:#1a1a18;outline:none;font-family:inherit;width:100%;transition:border-color .15s}
+.fc:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,110,86,0.08)}
+/* Modal */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.md{background:var(--surface);border-radius:var(--rl);width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.mt{font-size:15px;font-weight:600}
+.mb{padding:18px;overflow-y:auto;flex:1}
+.mf{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+/* Alert */
+.al{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:var(--r);font-size:13px;margin-bottom:10px}
+.als{background:#EAF3DE;color:#3B6D11;border:1px solid #C0DD97}
+.ald{background:#FCEBEB;color:#8b2020;border:1px solid #F7C1C1}
+.alw{background:#FAEEDA;color:#7a5000;border:1px solid #FAC775}
+/* Toast */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;align-items:center;gap:9px;padding:11px 17px;border-radius:var(--rl);font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.15);animation:sIn .25s ease}
+.ts{background:var(--accent);color:#fff}.te{background:var(--danger);color:#fff}
+@keyframes sIn{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mono{font-family:'Courier New',monospace;font-size:12px}
+.warn-row td{background:#FAEEDA!important}
+.page{display:none}.page.active{display:block}
+/* Search bar */
+.sb{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.siw{position:relative;flex:1}.siw i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:15px;pointer-events:none}
+.si{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;background:var(--surface);outline:none}
+.si:focus{border-color:var(--accent)}
+.es{text-align:center;padding:44px 20px;color:var(--t3)}.es i{font-size:36px;display:block;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="login-wrap">
+  <div class="login-card">
+    <div class="login-title"><i class="ti ti-shield-lock" style="color:var(--accent)"></i> GestPro Admin</div>
+    <div class="login-sub">Tableau de bord des licences</div>
+    <div class="fgrp" style="margin-bottom:14px">
+      <label class="flbl">Token d'administration</label>
+      <input class="fc" type="password" id="login-token" placeholder="••••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+    <button class="btn bp" style="width:100%" onclick="doAdminLogin()"><i class="ti ti-login"></i> Se connecter</button>
+    <div id="login-err" style="display:none;margin-top:12px" class="al ald"><i class="ti ti-alert-circle"></i> Token incorrect.</div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="shell" style="display:none">
+  <header class="topbar">
+    <div class="logo"><i class="ti ti-key"></i> GestPro Licences</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+      <button class="tab" onclick="switchPage('clients',this)"><i class="ti ti-users"></i> Clients</button>
+      <button class="tab" onclick="switchPage('licences',this)"><i class="ti ti-key"></i> Licences</button>
+      <button class="tab" onclick="switchPage('logs',this)"><i class="ti ti-list"></i> Logs</button>
+    </div>
+    <div class="tright">
+      <span id="api-status" style="display:flex;align-items:center;gap:5px"><i class="ti ti-circle" style="color:var(--t3)"></i> …</span>
+      <button class="btn bsm" onclick="doAdminLogout()"><i class="ti ti-logout"></i> Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard"></div>
+    <!-- Clients -->
+    <div class="page" id="page-clients"></div>
+    <!-- Licences -->
+    <div class="page" id="page-licences"></div>
+    <!-- Logs -->
+    <div class="page" id="page-logs"></div>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+<div id="toast-container"></div>
+
+<script>
+const API = window.location.origin; // même origine que le serveur
+let ADMIN_TOKEN = '';
+
+// ── Auth ───────────────────────────────────────────────────────
+async function doAdminLogin() {
+  const token = document.getElementById('login-token').value.trim();
+  if (!token) return;
+  ADMIN_TOKEN = token;
+  try {
+    const r = await apiFetch('GET', '/admin/stats');
+    document.getElementById('login-wrap').style.display = 'none';
+    document.getElementById('shell').style.display = 'flex';
+    document.getElementById('shell').style.flexDirection = 'column';
+    updateApiStatus(true);
+    renderDashboard();
+  } catch (e) {
+    ADMIN_TOKEN = '';
+    document.getElementById('login-err').style.display = 'flex';
+  }
+}
+function doAdminLogout() {
+  ADMIN_TOKEN = '';
+  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('shell').style.display = 'none';
+  document.getElementById('login-token').value = '';
+  document.getElementById('login-err').style.display = 'none';
+}
+
+// ── API helpers ────────────────────────────────────────────────
+async function apiFetch(method, path, body) {
+  const r = await fetch(API + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || `HTTP ${r.status}`); }
+  return r.json();
+}
+function updateApiStatus(ok) {
+  document.getElementById('api-status').innerHTML = ok
+    ? `<i class="ti ti-circle-check" style="color:var(--accent)"></i> API connectée`
+    : `<i class="ti ti-circle-x" style="color:var(--danger)"></i> API hors ligne`;
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+let currentPage = 'dashboard';
+function switchPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  currentPage = page;
+  const fns = { dashboard: renderDashboard, clients: renderClients, licences: renderLicences, logs: renderLogs };
+  if (fns[page]) fns[page]();
+}
+
+// ── Utils ──────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt(n) { return Number(n||0).toLocaleString('fr-MA'); }
+function fmtDate(d) { if(!d) return '—'; return new Date(d+'T12:00:00').toLocaleDateString('fr-MA',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function fmtDT(d) { if(!d) return '—'; return new Date(d).toLocaleString('fr-MA'); }
+function daysLeft(dateFin) {
+  if (!dateFin) return null;
+  return Math.max(0, Math.ceil((new Date(dateFin) - new Date()) / 86400000));
+}
+function toast(msg, type='s') {
+  const d = document.createElement('div');
+  d.className = `toast t${type}`;
+  d.innerHTML = `<i class="ti ti-${type==='s'?'check':'alert-triangle'}"></i>${esc(msg)}`;
+  document.getElementById('toast-container').appendChild(d);
+  setTimeout(() => d.remove(), 3500);
+}
+function modal(html) { document.getElementById('modal-container').innerHTML = `<div class="mo" onclick="if(event.target.className.includes('mo'))closeModal()">${html}</div>`; }
+function closeModal() { document.getElementById('modal-container').innerHTML = ''; }
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function renderDashboard() {
+  const el = document.getElementById('page-dashboard');
+  el.innerHTML = '<p style="color:var(--t3);padding:20px">Chargement…</p>';
+  try {
+    const s = await apiFetch('GET', '/admin/stats');
+    updateApiStatus(true);
+    el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h1 style="font-size:19px;font-weight:700">Tableau de bord</h1>
+      <span style="font-size:12px;color:var(--t3)">${new Date().toLocaleString('fr-MA')}</span>
+    </div>
+    <div class="sg">
+      <div class="sc"><div class="slb"><i class="ti ti-users"></i>Clients</div><div class="sv">${s.nb_clients}</div></div>
+      <div class="sc"><div class="slb"><i class="ti ti-key"></i>Licences actives</div><div class="sv g">${s.nb_licences_actives}</div></div>
+      <div class="sc"><div class="slb"><i class="ti ti-clock"></i>Essais en cours</div><div class="sv a">${s.nb_licences_essai}</div></div>
+      <div class="sc"><div class="slb"><i class="ti ti-infinity"></i>Permanentes</div><div class="sv g">${s.nb_licences_perm}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="ti ti-alert-triangle"></i>Licences expirant dans 7 jours</div>
+          <button class="btn bsm bp" onclick="switchPage('licences',document.querySelectorAll('.tab')[2])"><i class="ti ti-eye"></i>Voir tout</button>
+        </div>
+        <div class="tw">
+        ${s.licences_expirant_bientot.length ? `<table class="dt">
+          <thead><tr><th>Client</th><th>Expire le</th><th>J restants</th><th></th></tr></thead>
+          <tbody>${s.licences_expirant_bientot.map(l => {
+            const dl = daysLeft(l.date_fin);
+            return `<tr class="${dl<=2?'warn-row':''}">
+              <td style="font-weight:500">${esc(l.nom)}</td>
+              <td>${fmtDate(l.date_fin)}</td>
+              <td><span class="badge ${dl<=2?'br':'ba'}">${dl}j</span></td>
+              <td><button class="btn bsm" onclick="quickProlonger('${esc(l.cle)}')"><i class="ti ti-clock-plus"></i>+7j</button></td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>` : '<div class="es"><i class="ti ti-check"></i><p>Aucune licence n\'expire dans les 7 prochains jours.</p></div>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="ti ti-chart-bar"></i>Statistiques de validation</div></div>
+        <div style="padding:16px">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-radius:8px">
+              <span style="font-size:13px;color:var(--t2)"><i class="ti ti-calendar-today"></i> Validations aujourd'hui</span>
+              <span style="font-weight:700;font-size:15px">${fmt(s.nb_validations_auj)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-radius:8px">
+              <span style="font-size:13px;color:var(--t2)"><i class="ti ti-checks"></i> Total validations réussies</span>
+              <span style="font-weight:700;font-size:15px">${fmt(s.nb_validations_total)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-radius:8px">
+              <span style="font-size:13px;color:var(--t2)"><i class="ti ti-ban"></i> Licences révoquées</span>
+              <span style="font-weight:700;font-size:15px;color:var(--danger)">${fmt(s.nb_licences_revoquees)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  } catch(e) {
+    updateApiStatus(false);
+    el.innerHTML = `<div class="al ald"><i class="ti ti-alert-circle"></i>Erreur : ${esc(e.message)}</div>`;
+  }
+}
+
+async function quickProlonger(cle) {
+  try {
+    const lics = await apiFetch('GET', '/admin/licences');
+    const lic = lics.find(l => l.cle === cle);
+    if (!lic) return;
+    await apiFetch('POST', `/admin/licences/${lic.id}/prolonger`, { jours: 7 });
+    toast('Licence prolongée de 7 jours.');
+    renderDashboard();
+  } catch(e) { toast(e.message, 'e'); }
+}
+
+// ── CLIENTS ───────────────────────────────────────────────────
+let clientSearch = '';
+async function renderClients() {
+  const el = document.getElementById('page-clients');
+  el.innerHTML = '<p style="color:var(--t3);padding:20px">Chargement…</p>';
+  try {
+    const clients = await apiFetch('GET', '/admin/clients');
+    const filtered = clients.filter(c => !clientSearch ||
+      c.nom.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      c.email.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      (c.societe||'').toLowerCase().includes(clientSearch.toLowerCase()));
+    el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h1 style="font-size:19px;font-weight:700">Clients (${clients.length})</h1>
+      <button class="btn bp" onclick="openClientModal()"><i class="ti ti-plus"></i>Nouveau client</button>
+    </div>
+    <div class="sb">
+      <div class="siw"><i class="ti ti-search"></i><input class="si" placeholder="Nom, email, société…" value="${esc(clientSearch)}" oninput="clientSearch=this.value;renderClients()"></div>
+    </div>
+    <div class="card"><div class="tw">
+      <table class="dt">
+        <thead><tr><th>Client</th><th>Email</th><th>Société</th><th>Licences</th><th>Actives</th><th>Créé le</th><th></th></tr></thead>
+        <tbody>
+          ${filtered.length ? filtered.map(c => `<tr>
+            <td style="font-weight:500">${esc(c.nom)}</td>
+            <td style="color:var(--info)">${esc(c.email)}</td>
+            <td>${esc(c.societe)||'—'}</td>
+            <td style="text-align:center">${c.nb_licences}</td>
+            <td style="text-align:center"><span class="badge ${c.nb_actives>0?'bg':'bgr'}">${c.nb_actives}</span></td>
+            <td style="font-size:12px;color:var(--t2)">${fmtDate(c.created_at)}</td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn bsm bp" onclick="openNewLicModal(${c.id},'${esc(c.nom)}')"><i class="ti ti-key"></i>Licence</button>
+              <button class="btn bsm bicon" onclick="openClientModal(${c.id})"><i class="ti ti-pencil"></i></button>
+              <button class="btn bsm bicon" onclick="deleteClient(${c.id})" style="color:var(--danger)"><i class="ti ti-trash"></i></button>
+            </div></td>
+          </tr>`).join('') : `<tr><td colspan="7"><div class="es"><i class="ti ti-users"></i><p>Aucun client trouvé</p></div></td></tr>`}
+        </tbody>
+      </table>
+    </div></div>`;
+  } catch(e) { el.innerHTML = `<div class="al ald"><i class="ti ti-alert-circle"></i>${esc(e.message)}</div>`; }
+}
+
+function openClientModal(id) {
+  modal(`<div class="md">
+    <div class="mh"><span class="mt">${id?'Modifier':'Nouveau'} client</span><button class="btn bsm bicon" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+    <div class="mb"><div class="fg">
+      <div class="fgrp full"><label class="flbl">Nom complet *</label><input class="fc" id="c-nom" placeholder="Ahmed Lahrichi"></div>
+      <div class="fgrp"><label class="flbl">Email *</label><input class="fc" id="c-email" type="email" placeholder="ahmed@exemple.ma"></div>
+      <div class="fgrp"><label class="flbl">Téléphone</label><input class="fc" id="c-tel" placeholder="0661 23 45 67"></div>
+      <div class="fgrp full"><label class="flbl">Société</label><input class="fc" id="c-soc" placeholder="SARL Exemple"></div>
+      <div class="fgrp full"><label class="flbl">Notes</label><textarea class="fc" id="c-notes" rows="2"></textarea></div>
+    </div></div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Annuler</button><button class="btn bp" onclick="saveClient(${id||0})"><i class="ti ti-check"></i>Enregistrer</button></div>
+  </div>`);
+  if (id) {
+    apiFetch('GET', '/admin/clients').then(clients => {
+      const c = clients.find(x => x.id === id);
+      if (c) {
+        document.getElementById('c-nom').value   = c.nom;
+        document.getElementById('c-email').value = c.email;
+        document.getElementById('c-tel').value   = c.telephone;
+        document.getElementById('c-soc').value   = c.societe;
+        document.getElementById('c-notes').value = c.notes;
+      }
+    });
+  }
+}
+async function saveClient(id) {
+  const data = { nom: document.getElementById('c-nom').value.trim(), email: document.getElementById('c-email').value.trim(), telephone: document.getElementById('c-tel').value, societe: document.getElementById('c-soc').value, notes: document.getElementById('c-notes').value };
+  if (!data.nom || !data.email) { toast('Nom et email obligatoires.', 'e'); return; }
+  try {
+    if (id) await apiFetch('PUT', `/admin/clients/${id}`, data);
+    else await apiFetch('POST', '/admin/clients', data);
+    toast(id ? 'Client modifié.' : 'Client créé.');
+    closeModal(); renderClients();
+  } catch(e) { toast(e.message, 'e'); }
+}
+async function deleteClient(id) {
+  if (!confirm('Supprimer ce client ?')) return;
+  try { await apiFetch('DELETE', `/admin/clients/${id}`); toast('Client supprimé.'); renderClients(); }
+  catch(e) { toast(e.message, 'e'); }
+}
+
+// ── LICENCES ──────────────────────────────────────────────────
+let licSearch = '', licFilter = 'tous';
+async function renderLicences() {
+  const el = document.getElementById('page-licences');
+  el.innerHTML = '<p style="color:var(--t3);padding:20px">Chargement…</p>';
+  try {
+    const [lics, clients] = await Promise.all([apiFetch('GET', '/admin/licences'), apiFetch('GET', '/admin/clients')]);
+    const filtered = lics.filter(l => {
+      const ms = !licSearch || l.cle.includes(licSearch.toUpperCase()) || l.client_nom.toLowerCase().includes(licSearch.toLowerCase()) || (l.client_societe||'').toLowerCase().includes(licSearch.toLowerCase());
+      const mf = licFilter === 'tous' || l.statut === licFilter || (licFilter === 'trial' && l.type === 'trial' && l.statut === 'active') || (licFilter === 'permanent' && l.type === 'permanent');
+      return ms && mf;
+    });
+    el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h1 style="font-size:19px;font-weight:700">Licences (${lics.length})</h1>
+      <button class="btn bp" onclick="openNewLicModal()"><i class="ti ti-plus"></i>Nouvelle licence</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+      <div class="siw" style="flex:1"><i class="ti ti-search"></i><input class="si" placeholder="Clé, client, société…" value="${esc(licSearch)}" oninput="licSearch=this.value;renderLicences()"></div>
+      ${['tous','active','trial','permanent','expired','revoked'].map(f => `<button class="btn bsm ${licFilter===f?'bp':''}" onclick="licFilter='${f}';renderLicences()">${{tous:'Tous',active:'Actives',trial:'Essai',permanent:'Permanentes',expired:'Expirées',revoked:'Révoquées'}[f]}</button>`).join('')}
+    </div>
+    <div class="card"><div class="tw">
+      <table class="dt">
+        <thead><tr><th>Clé</th><th>Client</th><th>Type</th><th>Statut</th><th>Début</th><th>Fin / Expiry</th><th>J restants</th><th>Validations</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${filtered.length ? filtered.map(l => {
+            const dl = daysLeft(l.date_fin);
+            const statBadge = l.statut==='active'?'bg':l.statut==='revoked'?'br':'ba';
+            const typeBadge = l.type==='permanent'?'bb':'ba';
+            const isWarn = l.statut==='active' && dl !== null && dl <= 3;
+            return `<tr class="${isWarn?'warn-row':''}">
+              <td class="mono" style="font-size:11px;letter-spacing:.03em">${esc(l.cle)}</td>
+              <td><div style="font-weight:500">${esc(l.client_nom)}</div><div style="font-size:11px;color:var(--t2)">${esc(l.client_societe||l.client_email)}</div></td>
+              <td><span class="badge ${typeBadge}">${l.type==='permanent'?'Permanente':'Essai'}</span></td>
+              <td><span class="badge ${statBadge}">${{active:'Active',expired:'Expirée',revoked:'Révoquée'}[l.statut]||l.statut}</span></td>
+              <td style="font-size:12px">${fmtDate(l.date_debut)}</td>
+              <td style="font-size:12px">${l.date_fin?fmtDate(l.date_fin):'<span style="color:var(--accent)">Illimitée</span>'}</td>
+              <td>${dl===null?'<span style="color:var(--accent)">∞</span>':dl<=3?`<span class="badge br">${dl}j</span>`:`<span class="badge ba">${dl}j</span>`}</td>
+              <td style="text-align:center;font-size:12px">${l.nb_validations}</td>
+              <td><div style="display:flex;gap:3px;flex-wrap:wrap">
+                ${l.statut==='active'&&l.type==='trial' ? `<button class="btn bsm" onclick="prolongerLic(${l.id})" title="Prolonger"><i class="ti ti-clock-plus"></i></button>` : ''}
+                ${l.statut==='active'&&l.type==='trial' ? `<button class="btn bsm bp" onclick="convertirLic(${l.id})" title="Convertir en permanente"><i class="ti ti-infinity"></i></button>` : ''}
+                ${l.statut!=='active' ? `<button class="btn bsm" onclick="reactiverLic(${l.id})" title="Réactiver"><i class="ti ti-refresh"></i></button>` : ''}
+                ${l.statut==='active' ? `<button class="btn bsm bd" onclick="revoquerLic(${l.id})" title="Révoquer"><i class="ti ti-ban"></i></button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="9"><div class="es"><i class="ti ti-key"></i><p>Aucune licence trouvée</p></div></td></tr>`}
+        </tbody>
+      </table>
+    </div></div>`;
+  } catch(e) { el.innerHTML = `<div class="al ald"><i class="ti ti-alert-circle"></i>${esc(e.message)}</div>`; }
+}
+
+async function openNewLicModal(clientId, clientNom) {
+  const clients = await apiFetch('GET', '/admin/clients').catch(() => []);
+  modal(`<div class="md">
+    <div class="mh"><span class="mt"><i class="ti ti-key"></i> Créer une licence</span><button class="btn bsm bicon" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgrp full">
+          <label class="flbl">Client *</label>
+          <select class="fc" id="l-client">
+            <option value="">— Sélectionner —</option>
+            ${clients.map(c => `<option value="${c.id}" ${c.id==clientId?'selected':''}>${esc(c.nom)} (${esc(c.email)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Type de licence *</label>
+          <select class="fc" id="l-type" onchange="toggleDuree(this.value)">
+            <option value="trial">⏳ Essai limité</option>
+            <option value="permanent">∞ Permanente</option>
+          </select>
+        </div>
+        <div class="fgrp" id="l-duree-wrap">
+          <label class="flbl">Durée d'essai (jours)</label>
+          <input class="fc" id="l-duree" type="number" value="7" min="1" max="365">
+        </div>
+        <div class="fgrp full">
+          <label class="flbl">Notes internes</label>
+          <textarea class="fc" id="l-notes" rows="2" placeholder="N° devis, remarques…"></textarea>
+        </div>
+      </div>
+      <div class="al alw" style="margin-top:12px"><i class="ti ti-info-circle"></i>
+        La clé sera générée automatiquement (format GESTPRO-XXXXXXXXXX-XXXXXXXXXXX).
+      </div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Annuler</button><button class="btn bp" onclick="createLicence()"><i class="ti ti-check"></i>Créer et afficher la clé</button></div>
+  </div>`);
+}
+function toggleDuree(type) {
+  document.getElementById('l-duree-wrap').style.display = type === 'trial' ? '' : 'none';
+}
+async function createLicence() {
+  const cid   = document.getElementById('l-client').value;
+  const type  = document.getElementById('l-type').value;
+  const duree = document.getElementById('l-duree').value;
+  if (!cid) { toast('Sélectionnez un client.', 'e'); return; }
+  try {
+    const lic = await apiFetch('POST', '/admin/licences', { client_id: parseInt(cid), type, duree_jours: parseInt(duree), notes: document.getElementById('l-notes').value });
+    closeModal();
+    // Affiche la clé générée dans un modal de résultat
+    modal(`<div class="md">
+      <div class="mh"><span class="mt"><i class="ti ti-check-circle" style="color:var(--accent)"></i> Licence créée !</span><button class="btn bsm bicon" onclick="closeModal();renderLicences()"><i class="ti ti-x"></i></button></div>
+      <div class="mb">
+        <div class="al als" style="margin-bottom:14px"><i class="ti ti-check"></i>Licence ${type==='permanent'?'permanente':'d\'essai ('+duree+'j)'} créée avec succès.</div>
+        <div style="margin-bottom:14px">
+          <label class="flbl" style="margin-bottom:6px;display:block">Clé à envoyer au client</label>
+          <div style="position:relative">
+            <input class="fc" id="result-key" value="${esc(lic.cle)}" readonly style="font-family:monospace;font-weight:700;font-size:14px;letter-spacing:.06em;padding-right:48px">
+            <button class="btn bsm bicon" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)" onclick="copyKey()"><i class="ti ti-copy"></i></button>
+          </div>
+        </div>
+        ${lic.date_fin ? `<div style="font-size:13px;color:var(--t2)">⏳ Expire le : <strong>${fmtDate(lic.date_fin)}</strong></div>` : `<div style="font-size:13px;color:var(--accent)">∞ Licence permanente — sans date d'expiration</div>`}
+        <div style="margin-top:14px;padding:12px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--t2);line-height:1.6">
+          <strong>Email type à envoyer :</strong><br/>
+          Bonjour,<br/>Voici votre clé de licence GestPro : <strong>${esc(lic.cle)}</strong><br/>
+          ${lic.date_fin ? `Valable jusqu'au ${fmtDate(lic.date_fin)}.` : 'Licence permanente.'}<br/>
+          Ouvrez GestPro → bouton Licence (en haut) → Activer une licence → saisissez la clé.
+        </div>
+      </div>
+      <div class="mf"><button class="btn bp" onclick="copyKey()"><i class="ti ti-copy"></i>Copier la clé</button><button class="btn" onclick="closeModal();renderLicences()">Fermer</button></div>
+    </div>`);
+  } catch(e) { toast(e.message, 'e'); }
+}
+function copyKey() {
+  const k = document.getElementById('result-key');
+  if (k) { navigator.clipboard.writeText(k.value); toast('Clé copiée !'); }
+}
+async function revoquerLic(id)  { if (!confirm('Révoquer cette licence ?')) return; try { await apiFetch('POST', `/admin/licences/${id}/revoquer`); toast('Licence révoquée.'); renderLicences(); } catch(e){toast(e.message,'e');} }
+async function reactiverLic(id) { try { await apiFetch('POST', `/admin/licences/${id}/reactiver`); toast('Licence réactivée.'); renderLicences(); } catch(e){toast(e.message,'e');} }
+async function convertirLic(id) { if(!confirm('Convertir en licence permanente ?'))return; try { await apiFetch('POST',`/admin/licences/${id}/convertir`); toast('Convertie en permanente !'); renderLicences(); } catch(e){toast(e.message,'e');} }
+async function prolongerLic(id) {
+  const j = prompt('Prolonger de combien de jours ?', '7');
+  if (!j) return;
+  try { await apiFetch('POST', `/admin/licences/${id}/prolonger`, { jours: parseInt(j) }); toast(`Prolongée de ${j} jours.`); renderLicences(); }
+  catch(e) { toast(e.message,'e'); }
+}
+
+// ── LOGS ─────────────────────────────────────────────────────
+async function renderLogs() {
+  const el = document.getElementById('page-logs');
+  el.innerHTML = '<p style="color:var(--t3);padding:20px">Chargement…</p>';
+  try {
+    const logs = await apiFetch('GET', '/admin/logs');
+    el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h1 style="font-size:19px;font-weight:700">Logs de validation (200 derniers)</h1>
+      <button class="btn" onclick="renderLogs()"><i class="ti ti-refresh"></i>Actualiser</button>
+    </div>
+    <div class="card"><div class="tw">
+      <table class="dt">
+        <thead><tr><th>Date/heure</th><th>Clé</th><th>Client</th><th>Résultat</th><th>Motif</th><th>IP</th></tr></thead>
+        <tbody>
+          ${logs.length ? logs.map(l => `<tr>
+            <td style="font-size:11px;color:var(--t2)">${fmtDT(l.created_at)}</td>
+            <td class="mono" style="font-size:11px">${esc(l.cle)}</td>
+            <td style="font-size:12px">${esc(l.client_nom||'—')}</td>
+            <td><span class="badge ${l.resultat==='success'?'bg':'br'}">${l.resultat==='success'?'✓ Succès':'✗ Rejeté'}</span></td>
+            <td style="font-size:12px;color:var(--t2)">${esc(l.motif)||'—'}</td>
+            <td class="mono" style="font-size:11px">${esc(l.ip)||'—'}</td>
+          </tr>`).join('') : `<tr><td colspan="6"><div class="es"><i class="ti ti-list"></i><p>Aucun log</p></div></td></tr>`}
+        </tbody>
+      </table>
+    </div></div>`;
+  } catch(e) { el.innerHTML = `<div class="al ald"><i class="ti ti-alert-circle"></i>${esc(e.message)}</div>`; }
+}
+</script>
+</body>
+</html>
